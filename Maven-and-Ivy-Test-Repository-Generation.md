@@ -1,6 +1,7 @@
 ### Caveats
 * there is no validation on the validity of the specified dependency graph
 * all dependencies between library are in the runtime scope/configuration
+* not parallel test safe, to run tests in parallel you'll want to create libraries that do not conflict with each other or set up one global test repo for use by all of your tests
 
 The Dependency Graph
 --------------------
