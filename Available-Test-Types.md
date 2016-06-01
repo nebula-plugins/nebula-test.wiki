@@ -1,14 +1,3 @@
-Usage
-=====
-
-Depending on nebula-test
-------------------------
-
-    repositories { jcenter() }
-    dependencies {
-      testCompile 'com.netflix.nebula:nebula-test:3.1.0'
-    }
-
 ProjectSpec
 -----------
 Uses Project Builder to create a in-memory expression of a Gradle build (project variable), specifically in a 'projectDir'. A sanitized project name will
