@@ -1,104 +1,107 @@
-### Caveats
-* there is no validation on the validity of the specified dependency graph
-* all dependencies between library are in the runtime scope/configuration
-* not parallel test safe, to run tests in parallel you'll want to create libraries that do not conflict with each other or set up one global test repo for use by all of your tests
+Generating Test Maven and Ivy Repos
+-----------------------------------
+More detailed information can be found on our [wiki](https://github.com/nebula-plugins/nebula-test/wiki/Maven-and-Ivy-Test-Repository-Generation).
 
-The Dependency Graph
---------------------
+Caveats:
+* this will not check whether the dependency graph you describe is valid
+* all listed dependencies will be in the runtime scope of the generated library
 
-To import the class `import nebula.test.dependencies.DependencyGraph`
+### Describing a Dependency Graph (String based)
 
-The `DependencyGraph` constructor takes a `List<String>` or a var args of `String...`
+*Simple Library with no Dependencies*
 
-Describe one library with no dependencies. Library strings emulate the gradle dependency string, using a `:` separator between group, artifact, and version. The version used here should be a valid version string for a published library. 
+If i want to create a fake library with group: `test.example`, artifactName: `foo`, and version: `1.0.0`
 
-    def graph = new DependencyGraph('g0:a0:1.0.0')
+    String myGraph = 'test.example:foo:1.0.0'
+
+*Library with One Dependency*
+
+To have `test.example:foo:1.0.0` depend on the most recent version in the `1.+` series of `bar:baz`
+
+    String myGraph = 'test.example:foo:1.0.0 -> bar:baz:1.+'
+
+*Library with Multiple Dependencies*
+
+To have `test.example:foo:1.0.0` depend on `bar:baz:1.+`, `g:a:[1.0.0,2.0.0)`, and `g1:a1:3.1.2`
+
+    String myGraph = 'test.example:foo:1.0.0 -> bar:baz:1.+|g:a:[1.0.0,2.0.0)|g1:a1:3.1.2'
+
+### Describing a Dependency Graph (Builder based)
+
+    def builder = new DependencyGraphBuilder()
+
+    DependencyGraph graph = builder.build()
+
+*Simple Library with no Dependencies*
+
+If i want to create a fake library with group: `test.example`, artifactName: `foo`, and version: `1.0.0`
+
+    builder.addModule('test.example:foo:1.0.0')
+    //or
+    builder.addModule('test.example', 'foo', '1.0.0')
+    //or
+    def module = new ModuleBuilder('test.example:foo:1.0.0').build()
+    builder.addModule(module)
+
+*Library with One Dependency*
+
+To have `test.example:foo:1.0.0` depend on the most recent version in the `1.+` series of `bar:baz`
+
+    def module = new ModuleBuilder('test.example:foo:1.0.0').addDependency('bar:baz:1.+').build()
+    builder.addModule(module)
+
+*Library with Multiple Dependencies*
+
+To have `test.example:foo:1.0.0` depend on `bar:baz:1.+`, `g:a:[1.0.0,2.0.0)`, and `g1:a1:3.1.2`
+
+    def module = new ModuleBuilder('test.example:foo:1.0.0')
+            .addDependency('bar:baz:1.+')
+            .addDependency('g:a:[1.0.0,2.0.0)').build()
+    builder.addModule(module)
+
+#### Creating the Graph
+
+*String based syntax*
+
+    import nebula.test.dependencies.DependencyGraph
+    def graph = new DependencyGraph(['g:a:1.0.0', 'g1:a1:0.9.0 -> g:a:1.+'])
     // or
-    def graph = new DependencyGraph(['g0:a0:1.0.0'])
+    def graph = new DependencyGraph('g:a:1.0.0', 'g1:a1:0.9.0 -> g:a:1.+')
 
-Describe one library with one dependency. We use `->` to separate the library from what it depends on. The version strings for dependencies can be specific versions or dynamic ranges. [Maven version ranges](http://docs.codehaus.org/display/MAVEN/Dependency+Mediation+and+Conflict+Resolution#DependencyMediationandConflictResolution-DependencyVersionRanges) and [Ivy version ranges](http://ant.apache.org/ivy/history/2.3.0/ivyfile/dependency.html) 
+*Builder based syntax*
 
-    def graph = new DependencyGraph('g0:a0:1.0.0 -> g1:a1:1.+')
+    import nebula.test.dependencies.DependencyGraphBuilder
+    import nebula.test.dependencies.ModuleBuilder
 
-Describe one library with multiple dependencies. We use `|` to separate dependencies from each other.
+    def graph = new DependencyGraphBuilder().addModule('g0:a0:0.0.1')
+            .addModule('g1', 'a1', '1.0.1')
+            .addModule(new ModuleBuilder('g2:a2:2.0.1').build())
+            .addModule(new ModuleBuilder('g3', 'a3', '3.0.1')
+                    .addDependency('g4:a4:4.0.1')
+                    .addDependency('g5', 'a5', '5.0.1').build()
+            ).build()
 
-    def graph = new DependencyGraph('test.example:foo:3.1 -> g0:a0:1.0.0|g1:a1:[1.0.0,2.0.0)|g2:a2:3.+')
+### Generating A Repository
 
-Describe multiple libraries.
+Given
 
-    def graph = new DependencyGraph(['g0:a0:1.1.1', 'g1:a1:0.9 -> g0:a0:1.+'])
-    // or
-    def graph = new DependencyGraph('g0:a0:1.1.1', 'g1:a1:0.9 -> g0:a0:1.+')
+    def generator = new GradleDependencyGenerator(graph)
 
-Generating Repositories
------------------------
+* ivy repos will be at: generator.ivyRepoDir
+* maven repos will be at: generator.mavenRepoDir
 
-To import the class: `import nebula.test.dependencies.GradleDependencyGenerator`
+Code example:
 
-`GradleDependencyGenerator` takes two arguments a `DependencyGraph` and an optional `String` to list the path to create any repositories. If the `String` is omitted repositories will be written to `<projectdir>/build/testrepogen/mavenrepo` or `<projectdir>/build/testrepogen/ivyrepo`
+    import nebula.test.dependencies.GradleDependencyGenerator
+    def graph = new DependencyGraph(['g:a:1.0.0', 'g1:a1:0.9.0 -> g:a:1.+'])
+    def generator = new GradleDependencyGenerator(graph)
+    // or to specify directory of repos
+    def generator = new GradleDependencyGenerator(graph, 'build/testrepos')
 
-```groovy
-def graph = new DependencyGraph('foo.bar:baz:1.0.0', 'foo.bar:baz:1.1.0', 'g:a:2.1 -> foo.bar:baz:1.+')
-def generator = new GradleDependencyGenerator(graph)
-generator.generateTestMavenRepo()
-generator.generateTestIvyRepo()
-```
+To create a maven repo
 
-will generate out
+    File mavenrepo = generator.generateTestMavenRepo()
 
-    <projectdir>
-    |_build
-    | |_testrepogen
-    |   |_mavenrepo
-    |   | |_foo
-    |   | | \_bar
-    |   | |   \_baz
-    |   | |     |_1.0.0
-    |   | |     | |_baz-1.0.0.jar
-    |   | |     | |_baz-1.0.0.jar.md5 
-    |   | |     | |_baz-1.0.0.jar.sha1
-    |   | |     | |_baz-1.0.0.pom
-    |   | |     | |_baz-1.0.0.pom.md5
-    |   | |     | \_baz-1.0.0.pom.sha1
-    |   | |     |_1.1.0
-    |   | |     | |_baz-1.1.0.jar
-    |   | |     | |_baz-1.1.0.jar.md5 
-    |   | |     | |_baz-1.1.0.jar.sha1
-    |   | |     | |_baz-1.1.0.pom
-    |   | |     | |_baz-1.1.0.pom.md5
-    |   | |     | \_baz-1.1.0.pom.sha1
-    |   | |     |_maven.metadata.xml
-    |   | |     |_maven.metadata.xml.md5
-    |   | |     \_maven.metadata.xml.sha1 # Omitting md5 and sha1 from here on out
-    |   | \_g
-    |   |   \_a
-    |   |     |_2.1
-    |   |     | |_a-2.1.jar
-    |   |     | \_a-2.1.pom
-    |   |     \_maven.metadata.xml
-    |   |_ivyrepo
-    |   | |_foo
-    |   | | \_bar
-    |   | |   \_baz
-    |   | |     |_1.0.0
-    |   | |     | |_baz-1.0.0-ivy.xml
-    |   | |     | |_baz-1.0.0-ivy.xml.sha1
-    |   | |     | |_baz-1.0.0.jar
-    |   | |     | \_baz-1.0.0.jar.sha1 # Omitting sha1 from here on
-    |   | |     \_1.1.0
-    |   | |       |_baz-1.1.0-ivy.xml
-    |   | |       \_baz-1.1.0.jar
-    |   | \_g
-    |   |   \_a
-    |   |     \_2.1
-    |   |       |_a-2.1-ivy.xml
-    |   |       \_a-2.1.jar
-    |   |_foo.bar.baz_1_0_0 # this is a directory for generating the foo.bar:baz:1.0.0 library
-    |   | \_build.gradle # each project has a simple build.gradle, omitted from here on
-    |   |_foo.bar.baz_1_1_0
-    |   |_g.a_2_1
-    |   |_build.gradle # describes the repo format
-    |   \_settings.gradle # lists the subprojects so they all generate jars
-    |_src
-    |_ ... #any other files in your build
-          
+To create an ivy repo
+
+    File ivyrepo = generator.generateTestIvyRepo()
