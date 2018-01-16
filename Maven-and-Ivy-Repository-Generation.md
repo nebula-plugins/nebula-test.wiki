@@ -105,3 +105,20 @@ To create a maven repo
 To create an ivy repo
 
     File ivyrepo = generator.generateTestIvyRepo()
+
+### Create an ivy dependency with specific status
+
+    def builder = new DependencyGraphBuilder()
+    DependencyGraphNode module = new ModuleBuilder('bar', 'foo', '1.0.0').setStatus('snapshot').build()
+    builder.addModule(module)
+    def graph = buidler.build()
+
+If you want to use a module with specific status as a dependency of another module you have to create it first with `ModuleBuilder` and then assign it as a dependency.
+
+    def builder = new DependencyGraphBuilder()
+    DependencyGraphNode module = new ModuleBuilder('bar', 'foo', '1.0.0').setStatus('snapshot').build()
+    builder.addModule(module)
+    builder.addModule(new ModuleBuilder('g1', 'a1', '1.0.1').addDependency('bar:foo:1.0.0').build())
+    def graph = buidler.build()
+    
+    
