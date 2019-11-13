@@ -121,7 +121,7 @@ If you want to use a module with specific status as a dependency of another modu
     builder.addModule(new ModuleBuilder('g1', 'a1', '1.0.1').addDependency('bar:foo:1.0.0').build())
     def graph = buidler.build()
     
-### Create dependencies with specific `targetCompatibility` when using Gradle 6+
+### Create dependencies with specific `targetCompatibility` when using Gradle 6+ (since 7.5.0)
 
 Gradle 6+ will publish Gradle metadata by default. When that version is used for tests DependencyGraphBuilder will create all dependencies with Gradle metadata. You can specify custom target compatibility. We set it by default to Java 8. Here is an example of how to create a dependency with a different compatibility
 
