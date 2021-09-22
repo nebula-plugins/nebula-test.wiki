@@ -4,7 +4,11 @@ Depending on nebula-test
 ------------------------
 
     repositories {
-        jcenter()
+        mavenCentral()
+    }
+
+    test {
+        useJUnitPlatform()
     }
     
     dependencies {
