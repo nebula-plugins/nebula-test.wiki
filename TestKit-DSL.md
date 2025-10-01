@@ -58,6 +58,10 @@ assertThat(result).task(":compileJava").hasOutcome(TaskOutcome.SUCCESS)
 assertThat(result).task(":build").hasOutcome(TaskOutcome.SUCCESS)
 ```
 
+## Temporary Project Directory
+
+Unlike the Spock helpers, the TestKit DSL does not manage the temporary project directory. This is outside the abstraction so that it can be delegated to the helper for whichever test framework is being used. If you would like the project directory to be in the project build directory, and not cleaned up after the test run, this can be done using your test framework. For example, Junit5 has the `TempDirFactory` interface that you can use with a meta-annotation to achieve this effect. [Example](https://schegge.de/2024/05/custom-temporary-folders-in-junit-5/).
+
 ## More Examples
 
 Example (Groovy + Spock):
