@@ -21,5 +21,5 @@ This library provides spock base classes which can be extended to run certain ty
 ## TestKit DSL Tests
 This library also provides a fluent builder (aka DSL) for TestKit project-based tests. See [TestKit DSL](TestKit-DSL) for more information.
 
-##
+## ArchRules
 This project integrates with [ArchRules](https://github.com/nebula-plugins/nebula-archrules-plugin) by providing rules. In order to see the evaluation of these rules in your project, apply the [ArchRule Runner](https://github.com/nebula-plugins/nebula-archrules-plugin?tab=readme-ov-file#running-rules) plugin.
