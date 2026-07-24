@@ -46,6 +46,34 @@ val result = runner.run("build") {
 }
 ```
 
+### Testing against multiple versions of Gradle
+The class `nebula.test.dsl.Gradle` is useful for defining which versions of Gradle to test against. For example, you can define an enum such as:
+```java
+public enum SupportedGradleVersion {
+    MIN(Gradle.ofVersion("9.1.0")), CURRENT(Gradle.current());
+
+    public final Gradle version;
+
+    SupportedGradleVersion(Gradle version) {
+        this.version = version;
+    }
+}
+```
+`Gradle.current()` means the Gradle distribution of your project will be used.
+Then, you can parameterize your tests with JUnit5/Jupiter:
+```kotlin
+    @ParameterizedTest
+    @EnumSource(SupportedGradleVersion::class)
+    fun `test against supported gradle versions`(gradleVersion: SupportedGradleVersion) {
+        val runner = testProject(testProjectDir) {
+            // setup project
+        }
+        val result = runner.run("build") {
+            withGradle(gradleVersion.version)
+        }
+    }
+```
+
 ## Assertions
 This library also provides custom AssertJ assertions for the `BuildResult`. These can be used in Java, Kotlin, or Groovy, as long as you are using AssertJ.
 
