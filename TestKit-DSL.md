@@ -1,4 +1,4 @@
-The TestKit DSL provides a new abstraction over Gradle TestKit which is usable in Java, Groovy, and Kotlin, and can be used with any unit testing framework. It assists in setting up a sample project, with an API that makes the structure of the project easily understandable to the reader of the test. This implementation is in an MVP state, with more functionality planned to cover common use cases.
+The TestKit DSL provides a new abstraction over Gradle TestKit which is usable in Groovy and Kotlin, and can be used with any unit testing framework. It assists in setting up a sample project, with an API that makes the structure of the project easily understandable to the reader of the test. This implementation is in an MVP state, with more functionality planned to cover common use cases.
 
 ## Project Builder
 The project builder assists with authoring the files of a Gradle project in a temporary directory. The result of the project builder is a `TestProjectRunner`, which will be covered in the next section.
