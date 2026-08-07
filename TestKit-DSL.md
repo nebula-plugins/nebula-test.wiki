@@ -92,6 +92,8 @@ Unlike the Spock helpers, the TestKit DSL does not manage the temporary project 
 
 ## More Examples
 
+The [tests](https://github.com/nebula-plugins/nebula-test/blob/main/src/test/kotlin/nebula/test/dsl/KotlinDslTest.kt) provide some good examples of usage.
+
 Example (Groovy + Spock):
 ```groovy
 class GroovyDslSpockTest extends Specification {
